@@ -1,19 +1,28 @@
 require('dotenv').config();
 const express = require('express');
-const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 const advocateRoutes = require('./routes/advocate');
 const swaggerUi = require('swagger-ui-express');
 const YAML = require('yamljs');
+const cors = require('cors');
 
 const swaggerDoc = YAML.load('./swagger.yaml');
 
 const app = express();
-app.use(bodyParser.json());
 
-mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/digit');
+// Middleware
+app.use(express.json());
+app.use(cors());
 
+// Routes
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDoc));
-app.use('/advocate', advocateRoutes);
+app.use('/api/v1/advocates', advocateRoutes);
 
-app.listen(3000, () => console.log('Server running'));
+// DB Connection
+mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/digit')
+  .then(() => console.log('MongoDB Connected ✅'))
+  .catch(err => console.error('DB Error ❌', err));
+
+// Server
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT} 🚀`));
